@@ -84,7 +84,7 @@ public class Main {
         // Save the current favourites before exiting.
         saveFavorites(favorites);
 
-        System.out.println("Thanks for using the quote generator!");
+        System.out.println("Your favourite quotes (" + favorites.size() + "):");
     }
 
     public static ArrayList<String> loadFavorites() throws IOException {
