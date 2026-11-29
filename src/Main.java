@@ -63,8 +63,7 @@ public class Main {
                     if (favorites.isEmpty()) {
                         System.out.println("No favourites saved yet.");
                     } else {
-                        System.out.println("Your favourite quotes:");
-
+                        System.out.println("Your favourite quotes (" + favorites.size() + "):");
                         for (String favorite : favorites) {
                             System.out.println("- " + favorite);
                         }
@@ -84,7 +83,7 @@ public class Main {
         // Save the current favourites before exiting.
         saveFavorites(favorites);
 
-        System.out.println("Your favourite quotes (" + favorites.size() + "):");
+        System.out.println("Thanks for using the quote generator!");
     }
 
     public static ArrayList<String> loadFavorites() throws IOException {
