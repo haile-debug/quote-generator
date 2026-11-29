@@ -1,3 +1,6 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
@@ -7,8 +10,17 @@ public class Main {
     public static void main(String[] args) {
         Random random = new Random();
 
-        // Store favourite quotes during the current session.
-        ArrayList<String> favorites = new ArrayList<>();
+        // Load favourites saved during previous sessions.
+        ArrayList<String> favorites;
+
+        try {
+            favorites = loadFavorites();
+        } catch (IOException e) {
+            System.out.println(
+                    "Could not load favourites: " + e.getMessage()
+            );
+            return;
+        }
 
         // -1 means no quote has been shown yet.
         int previousIndex = -1;
@@ -27,7 +39,6 @@ public class Main {
                                 + "v to view favourites, c to change category, or q to quit."
                 );
 
-                // Stop if no more input is available.
                 if (!scanner.hasNextLine()) {
                     break;
                 }
@@ -35,17 +46,17 @@ public class Main {
                 String answer = scanner.nextLine().trim();
 
                 if (answer.equalsIgnoreCase("f")) {
-                    // Save the quote currently displayed.
                     String currentQuote = quotes[previousIndex];
 
-// Only save the quote if it is not already a favourite.
+                    // Prevent duplicate favourites.
                     if (!favorites.contains(currentQuote)) {
                         favorites.add(currentQuote);
-                        System.out.println("Quote saved to favourites!");
+                        System.out.println("Quote added to favourites!");
                     } else {
-                        System.out.println("This quote is already in your favourites.");
+                        System.out.println(
+                                "This quote is already in your favourites."
+                        );
                     }
-
 
                 } else if (answer.equalsIgnoreCase("v")) {
                     // Display saved favourite quotes.
@@ -60,7 +71,7 @@ public class Main {
                     }
 
                 } else if (answer.equalsIgnoreCase("c")) {
-                    // Choose a category and reset the previous quote index.
+                    // Reset the previous index when choosing a category.
                     quotes = chooseCategory(scanner);
                     previousIndex = -1;
 
@@ -70,7 +81,34 @@ public class Main {
             }
         }
 
+        // Save the current favourites before exiting.
+        saveFavorites(favorites);
+
         System.out.println("Thanks for using the quote generator!");
+    }
+
+    public static ArrayList<String> loadFavorites() throws IOException {
+        // Start with an empty list if the file does not exist yet.
+        if (Files.notExists(Paths.get("favorites.txt"))) {
+            return new ArrayList<>();
+        }
+
+        // Read each line as a favourite quote.
+        return new ArrayList<>(
+                Files.readAllLines(Paths.get("favorites.txt"))
+        );
+    }
+
+    public static void saveFavorites(ArrayList<String> favorites) {
+        try {
+            // Write the current favourites to a file, one quote per line.
+            Files.write(Paths.get("favorites.txt"), favorites);
+            System.out.println("Favourites saved to favorites.txt.");
+        } catch (IOException e) {
+            System.out.println(
+                    "Could not save favourites: " + e.getMessage()
+            );
+        }
     }
 
     public static String[] chooseCategory(Scanner scanner) {
@@ -98,15 +136,13 @@ public class Main {
 
         int index;
 
-        // Avoid showing the same quote twice in a row.
-        // Only retry when multiple quotes exist to avoid an infinite loop.
+        // Avoid consecutive repeats when multiple quotes exist.
         do {
             index = random.nextInt(quotes.length);
         } while (quotes.length > 1 && index == previousIndex);
 
         System.out.println("\nYour quote: " + quotes[index]);
 
-        // Return the index so the program remembers the displayed quote.
         return index;
     }
 }
