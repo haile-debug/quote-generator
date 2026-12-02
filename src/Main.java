@@ -64,8 +64,9 @@ public class Main {
                         System.out.println("No favourites saved yet.");
                     } else {
                         System.out.println("Your favourite quotes (" + favorites.size() + "):");
-                        for (String favorite : favorites) {
-                            System.out.println("- " + favorite);
+                        // Display each favourite with a number.
+                        for (int i = 0; i < favorites.size(); i++) {
+                            System.out.println((i + 1) + ". " + favorites.get(i));
                         }
                     }
 
