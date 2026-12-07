@@ -34,7 +34,7 @@ public class Main {
                         quotes, random, previousIndex
                 );
 
-                System.out.println(
+
                         System.out.println(
                                 "Press Enter for another quote, f to save a favourite, "
                                         + "v to view favourites, r to remove a favourite, "
@@ -165,8 +165,10 @@ public class Main {
         }
 
         if (category.equals("1")) {
+            System.out.println("Selected category: Motivation");
             return QuoteCategories.getMotivationQuotes();
         } else {
+            System.out.println("Selected category: Studying");
             return QuoteCategories.getStudyQuotes();
         }
     }
